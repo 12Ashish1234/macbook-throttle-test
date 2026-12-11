@@ -573,13 +573,23 @@ def cleanup():
     TELEMETRY.stop()
 
 
+class QuietThreadingHTTPServer(ThreadingHTTPServer):
+    """Suppresses harmless browser disconnect/preconnect reset tracebacks."""
+
+    def handle_error(self, request, client_address):
+        exc = sys.exc_info()[1]
+        if isinstance(exc, (BrokenPipeError, ConnectionResetError)):
+            return
+        super().handle_error(request, client_address)
+
+
 def main():
     port = int(os.environ.get("PORT", "8765"))
     atexit.register(cleanup)
     signal.signal(signal.SIGTERM, lambda *_: sys.exit(0))
 
     TELEMETRY.start()
-    server = ThreadingHTTPServer(("127.0.0.1", port), DashboardHandler)
+    server = QuietThreadingHTTPServer(("127.0.0.1", port), DashboardHandler)
     mode = "full telemetry (sudo/powermetrics active)" if SYS_INFO["has_powermetrics"] else "standard mode (run with sudo for Wattage)"
     print(f"Throttle Test Dashboard running at http://127.0.0.1:{port} [{mode}]")
     try:
