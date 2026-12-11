@@ -108,14 +108,15 @@
 
       <div class="metric-card">
         <div class="metric-label">FANS</div>
+        <div class="fanless-badge" id="fanlessBadge" style="display:none">Fanless Mac (0 fans)</div>
         <div class="fans-row" id="fansContainer">
-          <div class="fan-item">
+          <div class="fan-item" id="fan0Wrap">
             <svg class="fan-icon" id="fan0Icon" viewBox="0 0 24 24" fill="currentColor">
               <path d="M12 10.5a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3Zm0-8.5c2.2 0 3.7 1.8 3.2 4.1-.3 1.3-1 2.4-1.8 3.1a3.5 3.5 0 0 1 1.7 1.1c1.2-.8 2.7-1.1 4.1-.5 2.1.9 2.9 3.3 1.8 5.2-1.1 1.9-3.5 2.4-5.4 1.1a3.5 3.5 0 0 1-.8 1.8c1 .9 1.6 2.2 1.4 3.6-.3 2.2-2.5 3.6-4.7 3.1-2.1-.5-3.4-2.6-2.8-4.7.3-1.2 1-2.1 1.9-2.7a3.5 3.5 0 0 1-1.3-1.4c-1.2.6-2.6.7-3.9 0-2-.9-2.8-3.3-1.7-5.2 1.1-1.9 3.5-2.4 5.3-1 .3-.7.8-1.3 1.4-1.7-.9-1.1-1.3-2.5-.9-3.9C8.9 2.9 10.3 2 12 2Z"/>
             </svg>
             <div class="fan-stats">
               <div class="fan-rpm" id="fan0Rpm">0</div>
-              <div class="fan-sub" id="fan0Sub">left · 0% of max</div>
+              <div class="fan-sub" id="fan0Sub">left · RPM</div>
             </div>
           </div>
           <div class="fan-item" id="fan1Wrap">
@@ -124,7 +125,7 @@
             </svg>
             <div class="fan-stats">
               <div class="fan-rpm" id="fan1Rpm">0</div>
-              <div class="fan-sub" id="fan1Sub">right · 0% of max</div>
+              <div class="fan-sub" id="fan1Sub">right · RPM</div>
             </div>
           </div>
         </div>

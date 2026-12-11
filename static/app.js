@@ -172,15 +172,18 @@
     // Fans
     const fans = telemetry.fans || [];
     const fansContainer = $('fansContainer');
+    const fanlessBadge = $('fanlessBadge');
     if (fans.length === 0) {
-      if (!fansContainer.dataset.fanless) {
-        fansContainer.dataset.fanless = '1';
-        fansContainer.innerHTML = `<div class="fanless-badge">Fanless Mac (0 fans)</div>`;
-      }
+      fanlessBadge.style.display = 'block';
+      fansContainer.style.display = 'none';
     } else {
+      fanlessBadge.style.display = 'none';
+      fansContainer.style.display = 'flex';
+
       const f0 = fans[0];
+      const f0MaxText = f0.max_rpm > 0 ? ` · max ${Math.round(f0.max_rpm).toLocaleString()}` : '';
       $('fan0Rpm').textContent = Math.round(f0.rpm).toLocaleString();
-      $('fan0Sub').textContent = `left · ${Math.round(f0.pct)}% of max`;
+      $('fan0Sub').textContent = `${fans.length > 1 ? 'left' : 'fan'} · RPM${f0MaxText}`;
       const f0Icon = $('fan0Icon');
       if (f0.rpm > 50) {
         f0Icon.classList.add('spinning');
@@ -191,9 +194,10 @@
 
       if (fans.length > 1) {
         const f1 = fans[1];
+        const f1MaxText = f1.max_rpm > 0 ? ` · max ${Math.round(f1.max_rpm).toLocaleString()}` : '';
         $('fan1Wrap').style.display = 'flex';
         $('fan1Rpm').textContent = Math.round(f1.rpm).toLocaleString();
-        $('fan1Sub').textContent = `right · ${Math.round(f1.pct)}% of max`;
+        $('fan1Sub').textContent = `right · RPM${f1MaxText}`;
         const f1Icon = $('fan1Icon');
         if (f1.rpm > 50) {
           f1Icon.classList.add('spinning');
