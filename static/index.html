@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MacBook Thermal & Throttle Benchmark</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <div class="dashboard" id="dashboard">
+    <!-- Top Header -->
+    <header class="topbar">
+      <div class="topbar-left">
+        <span class="model-name" id="modelName">MacBook</span>
+        <span class="chip-pill" id="chipName">Apple Silicon</span>
+        <span class="subtitle-tag" id="subtitleTag">thermal &amp; throttle test</span>
+      </div>
+
+      <div class="topbar-controls" id="controlsBar">
+        <select id="presetSelect" class="ctrl-select" title="Test duration preset">
+          <option value="quick">Quick (~3.5 min)</option>
+          <option value="medium">Medium (~10 min)</option>
+          <option value="full">Full (~31.5 min)</option>
+        </select>
+        <label class="ctrl-toggle" title="Show noise measurement banner">
+          <input type="checkbox" id="noiseToggle" checked />
+          <span>Noise pill</span>
+        </label>
+        <button id="startBtn" class="btn btn-primary">Start Run</button>
+        <button id="stopBtn" class="btn btn-danger" disabled>Stop</button>
+        <button id="exportBtn" class="btn btn-ghost" title="Download CSV log">Export CSV</button>
+        <button id="fullscreenBtn" class="btn btn-ghost" title="Toggle Fullscreen (F)">Fullscreen</button>
+      </div>
+
+      <div class="topbar-right">
+        <div class="noise-pill" id="noisePill">
+          <span class="noise-dot"></span>
+          <span>Measuring noise · stay quiet</span>
+        </div>
+        <div class="elapsed-box">
+          <div class="elapsed-label">ELAPSED</div>
+          <div class="elapsed-value">
+            <span id="elapsedTime">00:00</span>
+            <span class="elapsed-total" id="totalTime">/ 03:30</span>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- Hero Step Card -->
+    <section class="hero-card" id="heroCard">
+      <div class="hero-content">
+        <div class="hero-left">
+          <div class="step-kicker" id="stepKicker">READY · 7 STEPS</div>
+          <h1 class="step-title" id="stepTitle">Ready to benchmark</h1>
+          <p class="step-subtitle" id="stepSubtitle">Select a preset and press Start Run to begin thermal &amp; throttle testing.</p>
+        </div>
+        <div class="hero-right">
+          <div class="left-label">LEFT IN THIS STEP</div>
+          <div class="left-value" id="stepLeft">0:00</div>
+        </div>
+      </div>
+      <div class="hero-progress-track">
+        <div class="hero-progress-fill" id="heroProgressFill"></div>
+      </div>
+    </section>
+
+    <!-- 7-Step Timeline Bar -->
+    <section class="timeline-bar" id="timelineBar"></section>
+
+    <!-- 4 Telemetry Cards -->
+    <section class="metrics-grid">
+      <div class="metric-card">
+        <div class="metric-label">CHIP POWER</div>
+        <div class="metric-main">
+          <span class="metric-num" id="chipPowerVal">--</span>
+          <span class="metric-unit" id="chipPowerUnit">W</span>
+        </div>
+        <div class="metric-sub" id="chipPowerSub">Run with sudo for wattage</div>
+        <div class="metric-bar-track">
+          <div class="metric-bar-fill bar-power" id="chipPowerBar"></div>
+        </div>
+      </div>
+
+      <div class="metric-card">
+        <div class="metric-label">CPU TEMPERATURE</div>
+        <div class="metric-main">
+          <span class="metric-num" id="cpuTempVal">--</span>
+          <span class="metric-unit">°C</span>
+        </div>
+        <div class="metric-sub" id="cpuTempSub">peak this run -- °C · load --%</div>
+        <div class="metric-bar-track">
+          <div class="metric-bar-fill bar-cpu" id="cpuTempBar"></div>
+        </div>
+      </div>
+
+      <div class="metric-card">
+        <div class="metric-label">GPU TEMPERATURE</div>
+        <div class="metric-main">
+          <span class="metric-num" id="gpuTempVal">--</span>
+          <span class="metric-unit">°C</span>
+        </div>
+        <div class="metric-sub" id="gpuTempSub">GPU busy --%</div>
+        <div class="metric-bar-track">
+          <div class="metric-bar-fill bar-gpu" id="gpuTempBar"></div>
+        </div>
+      </div>
+
+      <div class="metric-card">
+        <div class="metric-label">FANS</div>
+        <div class="fans-row" id="fansContainer">
+          <div class="fan-item">
+            <svg class="fan-icon" id="fan0Icon" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M12 10.5a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3Zm0-8.5c2.2 0 3.7 1.8 3.2 4.1-.3 1.3-1 2.4-1.8 3.1a3.5 3.5 0 0 1 1.7 1.1c1.2-.8 2.7-1.1 4.1-.5 2.1.9 2.9 3.3 1.8 5.2-1.1 1.9-3.5 2.4-5.4 1.1a3.5 3.5 0 0 1-.8 1.8c1 .9 1.6 2.2 1.4 3.6-.3 2.2-2.5 3.6-4.7 3.1-2.1-.5-3.4-2.6-2.8-4.7.3-1.2 1-2.1 1.9-2.7a3.5 3.5 0 0 1-1.3-1.4c-1.2.6-2.6.7-3.9 0-2-.9-2.8-3.3-1.7-5.2 1.1-1.9 3.5-2.4 5.3-1 .3-.7.8-1.3 1.4-1.7-.9-1.1-1.3-2.5-.9-3.9C8.9 2.9 10.3 2 12 2Z"/>
+            </svg>
+            <div class="fan-stats">
+              <div class="fan-rpm" id="fan0Rpm">0</div>
+              <div class="fan-sub" id="fan0Sub">left · 0% of max</div>
+            </div>
+          </div>
+          <div class="fan-item" id="fan1Wrap">
+            <svg class="fan-icon fan-icon-right" id="fan1Icon" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M12 10.5a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3Zm0-8.5c2.2 0 3.7 1.8 3.2 4.1-.3 1.3-1 2.4-1.8 3.1a3.5 3.5 0 0 1 1.7 1.1c1.2-.8 2.7-1.1 4.1-.5 2.1.9 2.9 3.3 1.8 5.2-1.1 1.9-3.5 2.4-5.4 1.1a3.5 3.5 0 0 1-.8 1.8c1 .9 1.6 2.2 1.4 3.6-.3 2.2-2.5 3.6-4.7 3.1-2.1-.5-3.4-2.6-2.8-4.7.3-1.2 1-2.1 1.9-2.7a3.5 3.5 0 0 1-1.3-1.4c-1.2.6-2.6.7-3.9 0-2-.9-2.8-3.3-1.7-5.2 1.1-1.9 3.5-2.4 5.3-1 .3-.7.8-1.3 1.4-1.7-.9-1.1-1.3-2.5-.9-3.9C8.9 2.9 10.3 2 12 2Z"/>
+            </svg>
+            <div class="fan-stats">
+              <div class="fan-rpm" id="fan1Rpm">0</div>
+              <div class="fan-sub" id="fan1Sub">right · 0% of max</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Live Multi-Axis Chart -->
+    <section class="chart-card">
+      <div class="chart-header">
+        <div class="chart-legend">
+          <span class="legend-item"><i class="dot dot-cpu"></i> CPU °C</span>
+          <span class="legend-item"><i class="dot dot-gpu"></i> GPU °C</span>
+          <span class="legend-item"><i class="dot dot-power"></i> Chip power W</span>
+          <span class="legend-item"><i class="dot dot-fan0"></i> Left fan rpm</span>
+          <span class="legend-item"><i class="dot dot-fan1"></i> Right fan rpm</span>
+        </div>
+        <div class="chart-clock" id="chartClock">--:--:--</div>
+      </div>
+      <div class="chart-canvas-wrap">
+        <canvas id="telemetryChart"></canvas>
+      </div>
+    </section>
+  </div>
+
+  <script src="/app.js"></script>
+</body>
+</html>
